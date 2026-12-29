@@ -1,0 +1,559 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 56;
+	objects = {
+		52E25D73079F1A776F5DAD75 = {
+			isa = PBXFileReference;
+			lastKnownFileType = folder.assetcatalog;
+			path = Assets.xcassets;
+			sourceTree = "<group>";
+		};
+		BF3EBA1FD7301F03B5240D69 = {
+			isa = PBXFileReference;
+			lastKnownFileType = text.plist.xml;
+			path = Info.plist;
+			sourceTree = "<group>";
+		};
+		F5E150DDBE77D3BA036E1596 = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = PersianKeyboardApp.swift;
+			sourceTree = "<group>";
+		};
+		D9C4B0214AECA7FFFD7699DD = {
+			isa = PBXFileReference;
+			lastKnownFileType = text.plist.xml;
+			path = Info.plist;
+			sourceTree = "<group>";
+		};
+		74FE7E3FB68214254D11A294 = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = KeyLayout.swift;
+			sourceTree = "<group>";
+		};
+		7C7F4DA4291D0804CA154216 = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = KeyboardView.swift;
+			sourceTree = "<group>";
+		};
+		8C2D376DAC7F59A3854EDCAD = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = KeyboardViewController.swift;
+			sourceTree = "<group>";
+		};
+		33B10C316BB2F6B36A53A618 = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = Lexicon.swift;
+			sourceTree = "<group>";
+		};
+		2E970B98868FA98D5E93B20E = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = Panels.swift;
+			sourceTree = "<group>";
+		};
+		040D8F99BB41F9DCE9652A82 = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = Suggester.swift;
+			sourceTree = "<group>";
+		};
+		74249EB1D42C1BE05383823F = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = SuggestionBar.swift;
+			sourceTree = "<group>";
+		};
+		4976F1BEE68E83CC7DFC5215 = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = Theme.swift;
+			sourceTree = "<group>";
+		};
+		159D4D50E9514A22BD73A0BF = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = Typist.swift;
+			sourceTree = "<group>";
+		};
+		DF6B279347013FABE72EDA65 = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = UserModel.swift;
+			sourceTree = "<group>";
+		};
+		E2C02D07934EA0A0F059FCBA = {
+			isa = PBXFileReference;
+			lastKnownFileType = file;
+			path = lexicon.bin;
+			sourceTree = "<group>";
+		};
+		D84A04FD1C1BF55F386A1C29 = {
+			isa = PBXFileReference;
+			lastKnownFileType = file;
+			path = "Vazirmatn-Bold.ttf";
+			sourceTree = "<group>";
+		};
+		1052750770250A0E5FBDFF3C = {
+			isa = PBXFileReference;
+			lastKnownFileType = file;
+			path = "Vazirmatn-Medium.ttf";
+			sourceTree = "<group>";
+		};
+		7F50AE19A842905CAEBFA755 = {
+			isa = PBXFileReference;
+			lastKnownFileType = file;
+			path = "Vazirmatn-Regular.ttf";
+			sourceTree = "<group>";
+		};
+		0EA5137CF4C86B879FDCF9FF = {
+			isa = PBXFileReference;
+			explicitFileType = wrapper.application;
+			includeInIndex = 0;
+			path = PersianKeyboard.app;
+			sourceTree = BUILT_PRODUCTS_DIR;
+		};
+		36EBA1F11CBDF3B55C59F0C8 = {
+			isa = PBXFileReference;
+			explicitFileType = "wrapper.app-extension";
+			includeInIndex = 0;
+			path = FarsiKeys.appex;
+			sourceTree = BUILT_PRODUCTS_DIR;
+		};
+		9CE342940E5C888A26D9B043 = {
+			isa = PBXGroup;
+			children = (
+				52E25D73079F1A776F5DAD75,
+				BF3EBA1FD7301F03B5240D69,
+				F5E150DDBE77D3BA036E1596,
+			);
+			path = App;
+			sourceTree = "<group>";
+		};
+		54E00E84ABF69C9A7DCF8A5E = {
+			isa = PBXGroup;
+			children = (
+				D9C4B0214AECA7FFFD7699DD,
+				74FE7E3FB68214254D11A294,
+				7C7F4DA4291D0804CA154216,
+				8C2D376DAC7F59A3854EDCAD,
+				33B10C316BB2F6B36A53A618,
+				2E970B98868FA98D5E93B20E,
+				040D8F99BB41F9DCE9652A82,
+				74249EB1D42C1BE05383823F,
+				4976F1BEE68E83CC7DFC5215,
+				159D4D50E9514A22BD73A0BF,
+				DF6B279347013FABE72EDA65,
+				E2C02D07934EA0A0F059FCBA,
+			);
+			path = Keyboard;
+			sourceTree = "<group>";
+		};
+		3DF09632E9E43557768CB1AC = {
+			isa = PBXGroup;
+			children = (
+				D84A04FD1C1BF55F386A1C29,
+				1052750770250A0E5FBDFF3C,
+				7F50AE19A842905CAEBFA755,
+			);
+			path = Fonts;
+			sourceTree = "<group>";
+		};
+		58FB7067040BAE602651590A = {
+			isa = PBXGroup;
+			children = (
+				0EA5137CF4C86B879FDCF9FF,
+				36EBA1F11CBDF3B55C59F0C8,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		BB2C8F49ED51EC897DBE1CA4 = {
+			isa = PBXFileReference;
+			lastKnownFileType = net.daringfireball.markdown;
+			path = README.md;
+			sourceTree = "<group>";
+		};
+		48DF070F17A9BC28E5854885 = {
+			isa = PBXGroup;
+			children = (
+				BB2C8F49ED51EC897DBE1CA4,
+				9CE342940E5C888A26D9B043,
+				54E00E84ABF69C9A7DCF8A5E,
+				3DF09632E9E43557768CB1AC,
+				58FB7067040BAE602651590A,
+			);
+			sourceTree = "<group>";
+		};
+		80DB6ACE13380ADC3D86D6C5 = {
+			isa = XCBuildConfiguration;
+			name = Debug;
+			buildSettings = {
+				SDKROOT = iphoneos;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				CODE_SIGN_STYLE = Automatic;
+				MARKETING_VERSION = 1.0;
+				CURRENT_PROJECT_VERSION = 1;
+				CLANG_ENABLE_MODULES = YES;
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				ONLY_ACTIVE_ARCH = YES;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_TESTABILITY = YES;
+			};
+		};
+		08723DE70035A45CE7E33CC1 = {
+			isa = XCBuildConfiguration;
+			name = Release;
+			buildSettings = {
+				SDKROOT = iphoneos;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				CODE_SIGN_STYLE = Automatic;
+				MARKETING_VERSION = 1.0;
+				CURRENT_PROJECT_VERSION = 1;
+				CLANG_ENABLE_MODULES = YES;
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_COMPILATION_MODE = wholemodule;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				VALIDATE_PRODUCT = YES;
+			};
+		};
+		514A8C5D2F14C2481E46870B = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				80DB6ACE13380ADC3D86D6C5,
+				08723DE70035A45CE7E33CC1,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		DADD7217C0A082669ED7D34D = {
+			isa = PBXBuildFile;
+			fileRef = 74FE7E3FB68214254D11A294;
+		};
+		0352C4E5B4B4AA4279283EF5 = {
+			isa = PBXBuildFile;
+			fileRef = 7C7F4DA4291D0804CA154216;
+		};
+		E77BA9F634941D45402A98AB = {
+			isa = PBXBuildFile;
+			fileRef = 8C2D376DAC7F59A3854EDCAD;
+		};
+		E906C242217EC6A12962F76E = {
+			isa = PBXBuildFile;
+			fileRef = 33B10C316BB2F6B36A53A618;
+		};
+		4EB197E83E668E6A063B5E53 = {
+			isa = PBXBuildFile;
+			fileRef = 2E970B98868FA98D5E93B20E;
+		};
+		2C476EEFAB0B077D66BFBD07 = {
+			isa = PBXBuildFile;
+			fileRef = 040D8F99BB41F9DCE9652A82;
+		};
+		2267DB1A02E32F760AACF6F5 = {
+			isa = PBXBuildFile;
+			fileRef = 74249EB1D42C1BE05383823F;
+		};
+		E445DE19A34B506950348799 = {
+			isa = PBXBuildFile;
+			fileRef = 4976F1BEE68E83CC7DFC5215;
+		};
+		E04A0E6C01D9272470B2E52A = {
+			isa = PBXBuildFile;
+			fileRef = 159D4D50E9514A22BD73A0BF;
+		};
+		512A499B2ABA92951D977D69 = {
+			isa = PBXBuildFile;
+			fileRef = DF6B279347013FABE72EDA65;
+		};
+		B6A57C92A4A155883C31A531 = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				DADD7217C0A082669ED7D34D,
+				0352C4E5B4B4AA4279283EF5,
+				E77BA9F634941D45402A98AB,
+				E906C242217EC6A12962F76E,
+				4EB197E83E668E6A063B5E53,
+				2C476EEFAB0B077D66BFBD07,
+				2267DB1A02E32F760AACF6F5,
+				E445DE19A34B506950348799,
+				E04A0E6C01D9272470B2E52A,
+				512A499B2ABA92951D977D69,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		81A8FDB218EAF4B65C83BEDB = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		072EB64417F9511B73F0773C = {
+			isa = PBXBuildFile;
+			fileRef = E2C02D07934EA0A0F059FCBA;
+		};
+		1F115E47027ACDD8F0AE0880 = {
+			isa = PBXBuildFile;
+			fileRef = 7F50AE19A842905CAEBFA755;
+		};
+		251BD2202F7043C1FBC0A891 = {
+			isa = PBXBuildFile;
+			fileRef = 1052750770250A0E5FBDFF3C;
+		};
+		E3CAC11394E6399DDA15B8E2 = {
+			isa = PBXBuildFile;
+			fileRef = D84A04FD1C1BF55F386A1C29;
+		};
+		3FF52E100760F82674A96676 = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				072EB64417F9511B73F0773C,
+				1F115E47027ACDD8F0AE0880,
+				251BD2202F7043C1FBC0A891,
+				E3CAC11394E6399DDA15B8E2,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		34B1E1B8C62BF33EEFC7E547 = {
+			isa = XCBuildConfiguration;
+			name = Debug;
+			buildSettings = {
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				PRODUCT_BUNDLE_IDENTIFIER = com.einikarimkandi.persiankeyboard.keys;
+				INFOPLIST_FILE = Keyboard/Info.plist;
+				GENERATE_INFOPLIST_FILE = NO;
+				SKIP_INSTALL = YES;
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+			};
+		};
+		A5855430331404D3A82CC6D0 = {
+			isa = XCBuildConfiguration;
+			name = Release;
+			buildSettings = {
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				PRODUCT_BUNDLE_IDENTIFIER = com.einikarimkandi.persiankeyboard.keys;
+				INFOPLIST_FILE = Keyboard/Info.plist;
+				GENERATE_INFOPLIST_FILE = NO;
+				SKIP_INSTALL = YES;
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+			};
+		};
+		11F3EBFED31E43380BED9F2C = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				34B1E1B8C62BF33EEFC7E547,
+				A5855430331404D3A82CC6D0,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		E8DE8E25345EE7646486B4B4 = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 11F3EBFED31E43380BED9F2C;
+			buildPhases = (
+				B6A57C92A4A155883C31A531,
+				81A8FDB218EAF4B65C83BEDB,
+				3FF52E100760F82674A96676,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = FarsiKeys;
+			productName = FarsiKeys;
+			productReference = 36EBA1F11CBDF3B55C59F0C8;
+			productType = "com.apple.product-type.app-extension";
+		};
+		431387EB7262E1CFC79B125E = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 46F86FAA6BBF9AC94A7E4595;
+			proxyType = 1;
+			remoteGlobalIDString = E8DE8E25345EE7646486B4B4;
+			remoteInfo = FarsiKeys;
+		};
+		2254342BECCEAFBD04538E0A = {
+			isa = PBXTargetDependency;
+			target = E8DE8E25345EE7646486B4B4;
+			targetProxy = 431387EB7262E1CFC79B125E;
+		};
+		AC035CFF759D091AACE8C22F = {
+			isa = PBXBuildFile;
+			fileRef = 36EBA1F11CBDF3B55C59F0C8;
+			settings = {
+				ATTRIBUTES = (
+					RemoveHeadersOnCopy,
+				);
+			};
+		};
+		269605D45C104F12CBCDC8FB = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			name = "Embed Foundation Extensions";
+			files = (
+				AC035CFF759D091AACE8C22F,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		D679D5E160E1E4486AFDF799 = {
+			isa = PBXBuildFile;
+			fileRef = F5E150DDBE77D3BA036E1596;
+		};
+		5A2B5377980BA23E58328E20 = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				D679D5E160E1E4486AFDF799,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		5128A8586C656FF464DDCF61 = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		3455BED6F688653D0109B30C = {
+			isa = PBXBuildFile;
+			fileRef = 52E25D73079F1A776F5DAD75;
+		};
+		9785BA496D3DF930298AC860 = {
+			isa = PBXBuildFile;
+			fileRef = 7F50AE19A842905CAEBFA755;
+		};
+		255A37C7CE109392670B9F8F = {
+			isa = PBXBuildFile;
+			fileRef = 1052750770250A0E5FBDFF3C;
+		};
+		A25A90DCF6EF6215C569EE0A = {
+			isa = PBXBuildFile;
+			fileRef = D84A04FD1C1BF55F386A1C29;
+		};
+		B9A757DBAE6A15142D87801A = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				3455BED6F688653D0109B30C,
+				9785BA496D3DF930298AC860,
+				255A37C7CE109392670B9F8F,
+				A25A90DCF6EF6215C569EE0A,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		824368FAB642AB5E8F69AE6C = {
+			isa = XCBuildConfiguration;
+			name = Debug;
+			buildSettings = {
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				PRODUCT_BUNDLE_IDENTIFIER = com.einikarimkandi.persiankeyboard;
+				INFOPLIST_FILE = App/Info.plist;
+				GENERATE_INFOPLIST_FILE = NO;
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+			};
+		};
+		E6C437FC300CB20665DE667B = {
+			isa = XCBuildConfiguration;
+			name = Release;
+			buildSettings = {
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				PRODUCT_BUNDLE_IDENTIFIER = com.einikarimkandi.persiankeyboard;
+				INFOPLIST_FILE = App/Info.plist;
+				GENERATE_INFOPLIST_FILE = NO;
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+			};
+		};
+		089F57382E8C9E77661CDC03 = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				824368FAB642AB5E8F69AE6C,
+				E6C437FC300CB20665DE667B,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		4138A7C66542D7D085215DEA = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 089F57382E8C9E77661CDC03;
+			buildPhases = (
+				5A2B5377980BA23E58328E20,
+				5128A8586C656FF464DDCF61,
+				B9A757DBAE6A15142D87801A,
+				269605D45C104F12CBCDC8FB,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				2254342BECCEAFBD04538E0A,
+			);
+			name = PersianKeyboard;
+			productName = PersianKeyboard;
+			productReference = 0EA5137CF4C86B879FDCF9FF;
+			productType = "com.apple.product-type.application";
+		};
+		46F86FAA6BBF9AC94A7E4595 = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastUpgradeCheck = 1600;
+			};
+			buildConfigurationList = 514A8C5D2F14C2481E46870B;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = fa;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				fa,
+				en,
+				Base,
+			);
+			mainGroup = 48DF070F17A9BC28E5854885;
+			productRefGroup = 58FB7067040BAE602651590A;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				4138A7C66542D7D085215DEA,
+				E8DE8E25345EE7646486B4B4,
+			);
+		};
+	};
+	rootObject = 46F86FAA6BBF9AC94A7E4595;
+}
