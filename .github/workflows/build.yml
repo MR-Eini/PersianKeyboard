@@ -1,0 +1,48 @@
+name: Build
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['App/**', 'Keyboard/**', 'Fonts/**', 'Tests/**', 'Tools/Snapshots/**', '*.xcodeproj/**', '.github/workflows/build.yml']
+permissions:
+  contents: read
+concurrency:
+  group: build
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: macos-26
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test the word engine
+        run: |
+          xcodebuild -version
+          swiftc -O -swift-version 5 -o /tmp/tests Tests/main.swift Keyboard/{KeyLayout,Lexicon,Suggester,Typist,UserModel}.swift
+          /tmp/tests Keyboard/lexicon.bin
+      - name: Build for iPhone (unsigned)
+        run: |
+          set -o pipefail
+          xcodebuild -project PersianKeyboard.xcodeproj -scheme PersianKeyboard -configuration Release -sdk iphoneos \
+            -destination 'generic/platform=iOS' -derivedDataPath /tmp/device CODE_SIGNING_ALLOWED=NO build | grep -E 'error|warning:|BUILD' 
+          app=/tmp/device/Build/Products/Release-iphoneos/PersianKeyboard.app
+          ls "$app" "$app/PlugIns/FarsiKeys.appex"
+      - name: Render screenshots in the simulator
+        run: |
+          set -o pipefail
+          udid=$(xcrun simctl list devices available -j | python3 -c "
+          import json,sys
+          d=[x for r,v in json.load(sys.stdin)['devices'].items() if 'iOS' in r for x in v if x['name'].startswith('iPhone')]
+          print(next((x for x in d if x['name']=='iPhone 17 Pro Max'), d[-1])['udid'])")
+          xcrun simctl boot "$udid"; xcrun simctl bootstatus "$udid" -b
+          Tools/Snapshots/run.sh "$udid" /tmp/shots
+          xcodebuild -project PersianKeyboard.xcodeproj -scheme PersianKeyboard -sdk iphonesimulator -destination "id=$udid" \
+            -derivedDataPath /tmp/sim build | grep -E 'error|BUILD'
+          xcrun simctl install "$udid" /tmp/sim/Build/Products/Debug-iphonesimulator/PersianKeyboard.app
+          xcrun simctl launch "$udid" com.einikarimkandi.persiankeyboard; sleep 6
+          xcrun simctl io "$udid" screenshot /tmp/shots/setup.png
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: screenshots
+          path: /tmp/shots
