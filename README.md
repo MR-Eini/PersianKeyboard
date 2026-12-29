@@ -1,36 +1,86 @@
-# کیبورد فارسی برای آیفون
+# Persian Keyboard for iPhone
 
-## نصب
+[راهنمای فارسی](README.fa.md) · [![Build](https://github.com/MR-Eini/PersianKeyboard/actions/workflows/build.yml/badge.svg)](https://github.com/MR-Eini/PersianKeyboard/actions/workflows/build.yml)
 
-پیش‌نیاز: مک با تراشهٔ Apple و macOS 26.6 یا جدیدتر برای Xcode 27 (رایگان، از App Store).
+An offline Persian (Farsi) keyboard extension for iOS, written in Swift, with word suggestions, spelling correction and automatic half-spaces (ZWNJ). It makes no network connections and does not ask for Full Access.
 
-- فایل `PersianKeyboard.xcodeproj` را باز کنید.
-- در Xcode به Settings و سپس Accounts بروید و با Apple Account خود وارد شوید.
-- روی نام پروژه بزنید، بخش Signing & Capabilities. برای هر دو تارگت `PersianKeyboard` و `FarsiKeys`، گزینهٔ Team را روی حساب خودتان بگذارید.
-- آیفون را با کابل وصل کنید، بالای پنجره آن را انتخاب کنید و دکمهٔ Run را بزنید.
-- اگر آیفون Developer Mode خواست: Settings، سپس Privacy & Security، سپس Developer Mode.
-- اگر پیام Untrusted Developer آمد: Settings، سپس General، سپس VPN & Device Management.
-- فعال‌سازی: Settings، سپس General، سپس Keyboard، سپس Keyboards، سپس Add New Keyboard، و انتخاب «کیبورد فارسی».
+| Persian, light | Persian, dark |
+|---|---|
+| ![Persian layout, light](docs/images/persian-light.png) | ![Persian layout, dark](docs/images/persian-dark.png) |
 
-اگر Xcode گفت شناسهٔ برنامه تکراری است، مقدار `BUNDLE` را در `Tools/make_project.py` عوض و اسکریپت را اجرا کنید.
-با حساب رایگان، برنامه پس از ۷ روز باید دوباره با دکمهٔ Run نصب شود. با عضویت سالانهٔ Apple Developer این مدت حدود یک سال است.
+| Symbols | English |
+|---|---|
+| ![Symbols page](docs/images/symbols.png) | ![English layout](docs/images/english.png) |
 
-## افزودن کلمه
+| Emoji | Settings |
+|---|---|
+| ![Emoji panel](docs/images/emoji.png) | ![Settings panel](docs/images/settings.png) |
 
-کلمات را در `Tools/extra_words.txt` بنویسید و واژگان را دوباره بسازید:
+<img src="docs/images/setup.png" alt="Setup app" width="280">
+
+The images are rendered from the app's own views in the iPhone 17 Pro Max simulator.
+
+## Features
+
+- About 311,000 Persian word forms: formal, colloquial, conjugated verbs, plurals, and some hydrology and academic terms
+- Half-space correction: `میروم` becomes `می‌روم`, `کتابها` becomes `کتاب‌ها`
+- Correction of single slips and sound-alike letters: `هیدرولوزی` becomes `هیدرولوژی`. One backspace restores what you typed
+- Next-word suggestions, plus learning from your own typing, stored only on the device
+- Dedicated half-space key, optional number row, long-press alternates, and cursor movement by sliding on the space bar
+- English layout with suggestions from the iOS spell checker
+- Emoji panel, light and dark themes, three heights
+
+Swipe typing and voice typing are not included.
+
+## Install
+
+You need a Mac with Xcode and an Apple Account. The project targets iOS 16 or later.
+
+1. Clone this repository and open `PersianKeyboard.xcodeproj`.
+2. Under **Signing & Capabilities**, choose your Team for both targets, `PersianKeyboard` and `FarsiKeys`.
+3. Connect your iPhone, select it, and press **Run**. If asked, turn on Developer Mode on the iPhone.
+4. On the iPhone, open **Settings > General > Keyboard > Keyboards > Add New Keyboard** and choose «کیبورد فارسی».
+
+If the bundle identifier is taken, change `BUNDLE` in `Tools/make_project.py` and run the script. With a free Apple Account the app must be reinstalled every 7 days; paid membership extends this to about a year.
+
+## How it works
+
+| Path | Contents |
+|---|---|
+| `App/` | Setup app (SwiftUI) |
+| `Keyboard/` | Keyboard extension (UIKit) and `lexicon.bin` |
+| `Keyboard/Lexicon.swift`, `Suggester.swift` | Memory-mapped word list, fuzzy search, ranking |
+| `Keyboard/Typist.swift` | Editing rules: commit, correct, undo, half-space |
+| `Tests/` | Command-line tests of the engine and editing rules |
+| `Tools/` | Dictionary builder, project generator, screenshot renderer |
+
+Every code change is tested, compiled for iPhone and rendered in the simulator by GitHub Actions.
+
+### Rebuilding the dictionary
+
+Add words to `Tools/extra_words.txt`, then run:
 
     python3 Tools/build_dictionary.py SOURCES Keyboard/lexicon.bin
 
-پوشهٔ `SOURCES` باید این فایل‌ها را داشته باشد:
+`SOURCES` is a folder holding the files listed in [README.fa.md](README.fa.md#افزودن-کلمه).
 
-| نام فایل | منبع |
+## Limitations
+
+- No word list covers all of Persian. Part of the vocabulary comes from film subtitles, so some misspellings and names are included.
+- Next-word data comes from about 35,000 mostly formal sentences, so predictions are basic until the keyboard has learned from you.
+- The code has been built and rendered in the simulator, but typing across apps on a physical iPhone has not yet been tested systematically.
+
+## Data and licences
+
+`Keyboard/lexicon.bin` is adapted from the sources below (normalised, merged, filtered and re-scored) and is distributed under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+
+| Source | Licence |
 |---|---|
-| hazm_words.dat, verbs.dat, iverbs.dat | github.com/roshan-research/hazm (hazm/data/words.dat, verbs.dat, iverbs.dat) |
-| fa_full.txt | github.com/hermitdave/FrequencyWords (content/2018/fa) |
-| perdt_train, perdt_dev, perdt_test | github.com/UniversalDependencies/UD_Persian-PerDT |
-| seraji_train, seraji_dev, seraji_test | github.com/UniversalDependencies/UD_Persian-Seraji |
+| [hazm](https://github.com/roshan-research/hazm), word and verb lists, © 2013 Alireza Nourian | MIT ([text](docs/hazm-LICENSE.txt)) |
+| [FrequencyWords](https://github.com/hermitdave/FrequencyWords), Persian 2018 list by Hermit Dave | CC BY-SA 4.0 |
+| [UD_Persian-PerDT](https://github.com/UniversalDependencies/UD_Persian-PerDT) | CC BY-SA 4.0 |
+| [UD_Persian-Seraji](https://github.com/UniversalDependencies/UD_Persian-Seraji) | CC BY-SA 4.0 |
 
-## مجوز داده‌ها
+The [Vazirmatn](https://github.com/rastikerdar/vazirmatn) font is under the [SIL Open Font License 1.1](Fonts/OFL.txt). No licence has been chosen yet for the source code.
 
-hazm: MIT. FrequencyWords (محتوا)، UD_Persian-PerDT و UD_Persian-Seraji: CC BY-SA 4.0. فونت Vazirmatn: SIL OFL 1.1.
-فایل `lexicon.bin` از این منابع مشتق شده است؛ در صورت انتشار عمومی، ذکر منبع و همان مجوز CC BY-SA 4.0 برای آن لازم است.
+This project is not affiliated with Google or Apple.

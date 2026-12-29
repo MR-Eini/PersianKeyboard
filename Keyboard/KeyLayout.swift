@@ -80,7 +80,7 @@ struct KeyLayout {
             // Brackets and quotes read naturally for the language in use.
             let third = more ? ["%", "©", "®", "™", "✓", "[", "]"]
                              : fa ? ["*", "«", "»", ":", "؛", "!", "؟"] : ["*", "\"", "'", ":", ";", "!", "?"]
-            let flip = Key(action: .page(more ? .symbols : .moreSymbols), label: more ? (fa ? "؟۱۲۳" : "?123") : "=\\<", weight: 1.5, special: true)
+            let flip = Key(action: .page(more ? .symbols : .moreSymbols), label: more ? (fa ? "؟۱۲۳" : "?123") : "\u{200E}=\\<", weight: 1.5, special: true)
             rows.append(([flip] + third.map(t) + [back], rowHeight))
         }
 

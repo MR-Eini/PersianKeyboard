@@ -190,7 +190,7 @@ private final class KeyCap: UIView {
         label.text = k.label; label.textColor = color
         let letter: Bool
         if case .text = k.action { letter = true } else { letter = false }
-        label.font = Theme.font(letter ? 23 : k.action == .halfSpace ? 11.5 : 15, medium: !letter)
+        label.font = Theme.font(letter ? (k.frame.width < 38 ? 20 : 23) : k.action == .halfSpace ? 11.5 : 15, medium: !letter)
         label.frame = bounds.insetBy(dx: 1, dy: 0)
         icon.frame = bounds
         icon.tintColor = color
