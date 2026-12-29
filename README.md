@@ -32,20 +32,23 @@ The images are rendered from the app's own views in the iPhone 17 Pro Max simula
 
 Swipe typing and voice typing are not included.
 
-## Install without Xcode
+## Version 1.1
 
-Each successful [build](https://github.com/MR-Eini/PersianKeyboard/actions/workflows/build.yml) has an unsigned `PersianKeyboard-ipa` download (GitHub sign-in required). Unzip it and install `PersianKeyboard.ipa` with a tool that signs it with your own Apple Account, such as [Sideloadly](https://sideloadly.io/) on Windows 7+ or macOS 10.12+. Keep the app extension (PlugIns); it is the keyboard itself. With a free Apple Account the app must be re-signed every 7 days.
+- Private mode pauses use and storage of personal word history and recent emoji. The lock replaces the settings icon while active. Existing history is retained until explicitly cleared. Normal learning is enabled by default.
+- In portrait on wide phones (390–600 pt), use the keyboard settings to dock the keys to either side. Tap the side chevron to expand. Double-tap Shift for English Caps Lock. Optional key haptics are off by default and depend on device support.
+- Added a small set of everyday and scientific phrase hints, guarded selection and mid-word edits, and a fallback for a missing or malformed dictionary. The extension includes a privacy manifest for local settings.
+- Download [the 1.1 sources](https://github.com/MR-Eini/PersianKeyboard/archive/refs/heads/release/ios-1.1.zip) for Xcode. The GitHub Actions IPA is unsigned and needs signing before installation. It includes the FarsiKeys extension, which must be preserved.
 
 ## Install with Xcode
 
-You need a Mac with Xcode and an Apple Account. The project targets iOS 16 or later.
+Use a Mac with Xcode and an Apple Account. For Intel Macs running macOS Tahoe 26.2–26.x, choose Xcode 26.6 Universal from [Apple Developer Downloads](https://developer.apple.com/download/all/). The project targets iOS 16 or later.
 
 1. Clone this repository and open `PersianKeyboard.xcodeproj`.
 2. Under **Signing & Capabilities**, choose your Team for both targets, `PersianKeyboard` and `FarsiKeys`.
 3. Connect your iPhone, select it, and press **Run**. If asked, turn on Developer Mode on the iPhone.
 4. On the iPhone, open **Settings > General > Keyboard > Keyboards > Add New Keyboard** and choose «کیبورد فارسی».
 
-If the bundle identifier is taken, change `BUNDLE` in `Tools/make_project.py` and run the script. With a free Apple Account the app must be reinstalled every 7 days; paid membership extends this to about a year.
+If the bundle identifier is taken, choose a unique app identifier in Signing & Capabilities and use the same value plus `.keys` for FarsiKeys. With a free Apple Account the app must be reinstalled every 7 days; paid membership extends this to about a year.
 
 ## How it works
 
@@ -58,7 +61,7 @@ If the bundle identifier is taken, change `BUNDLE` in `Tools/make_project.py` an
 | `Tests/` | Command-line tests of the engine and editing rules |
 | `Tools/` | Dictionary builder, project generator, screenshot renderer |
 
-Every code change is tested, compiled for iPhone and rendered in the simulator by GitHub Actions.
+The Build workflow runs engine tests, compiles for iPhone without signing, and renders simulator screenshots on tracked code changes. The example screenshots above show the original design. A physical-device check is still needed.
 
 ### Rebuilding the dictionary
 
