@@ -19,7 +19,7 @@ plistlib.dump(app, open('App/Info.plist', 'wb')); plistlib.dump(ext, open('Keybo
 
 objs = {}
 def add(tag, isa, **kw): objs[uid(tag)] = dict(isa=isa, **kw); return uid(tag)
-TYPES = {'.swift': 'sourcecode.swift', '.plist': 'text.plist.xml', '.xcassets': 'folder.assetcatalog', '.ttf': 'file', '.bin': 'file', '.md': 'net.daringfireball.markdown'}
+TYPES = {'.swift': 'sourcecode.swift', '.plist': 'text.plist.xml', '.xcassets': 'folder.assetcatalog', '.ttf': 'file', '.bin': 'file', '.md': 'net.daringfireball.markdown', '.xcprivacy': 'text.xml'}
 def ref(folder, f):
     return add(f'ref/{folder}/{f}', 'PBXFileReference', lastKnownFileType=TYPES[os.path.splitext(f)[1]], path=f, sourceTree='<group>')
 def build(t, r, **kw): return add(f'build/{t}/{r}', 'PBXBuildFile', fileRef=r, **kw)
@@ -34,14 +34,14 @@ def configs(name, base, extra=lambda c: {}):
     ids = [add(f'cfg/{name}/{c}', 'XCBuildConfiguration', name=c, buildSettings={**base, **extra(c)}) for c in ('Debug', 'Release')]
     return add(f'cfgs/{name}', 'XCConfigurationList', buildConfigurations=ids, defaultConfigurationIsVisible='0', defaultConfigurationName='Release')
 proj_cfg = configs('project', dict(SDKROOT='iphoneos', IPHONEOS_DEPLOYMENT_TARGET='16.0', SWIFT_VERSION='5.0', TARGETED_DEVICE_FAMILY='1,2', CODE_SIGN_STYLE='Automatic',
-    MARKETING_VERSION='1.0', CURRENT_PROJECT_VERSION='1', CLANG_ENABLE_MODULES='YES', ALWAYS_SEARCH_USER_PATHS='NO', ENABLE_USER_SCRIPT_SANDBOXING='YES',
+    MARKETING_VERSION='1.1', CURRENT_PROJECT_VERSION='2', CLANG_ENABLE_MODULES='YES', ALWAYS_SEARCH_USER_PATHS='NO', ENABLE_USER_SCRIPT_SANDBOXING='YES',
     # Optimised even in Debug: the word engine runs on every key press.
     SWIFT_OPTIMIZATION_LEVEL='-O'),
     lambda c: dict(ONLY_ACTIVE_ARCH='YES', DEBUG_INFORMATION_FORMAT='dwarf', ENABLE_TESTABILITY='YES') if c == 'Debug'
     else dict(SWIFT_COMPILATION_MODE='wholemodule', DEBUG_INFORMATION_FORMAT='dwarf-with-dsym', VALIDATE_PRODUCT='YES'))
 PROJECT = uid('project')
 def target(d, name, ptype, bundle, phases=(), deps=(), **settings):
-    res = [f for f in R[d] if f.endswith(('.xcassets', '.bin'))]
+    res = [f for f in R[d] if f.endswith(('.xcassets', '.bin', '.xcprivacy'))]
     p = [add(f'src/{d}', 'PBXSourcesBuildPhase', buildActionMask='2147483647', files=[build(d, R[d][f]) for f in R[d] if f.endswith('.swift')], runOnlyForDeploymentPostprocessing='0'),
          add(f'frm/{d}', 'PBXFrameworksBuildPhase', buildActionMask='2147483647', files=[], runOnlyForDeploymentPostprocessing='0'),
          add(f'res/{d}', 'PBXResourcesBuildPhase', buildActionMask='2147483647', files=[build(d, R[d][f]) for f in res] + [build(d, R['Fonts'][f]) for f in FONTS], runOnlyForDeploymentPostprocessing='0')]

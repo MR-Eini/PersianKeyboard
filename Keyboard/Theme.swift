@@ -28,6 +28,9 @@ final class Settings {
     init() {
         d.register(defaults: ["numberRow": true, "autocorrect": true, "learning": true, "sound": false, "preview": true, "appearance": 0, "size": 1])
     }
+    var privateMode: Bool { get { d.bool(forKey: "privateMode") } set { d.set(newValue, forKey: "privateMode") } }
+    var haptics: Bool { get { d.bool(forKey: "haptics") } set { d.set(newValue, forKey: "haptics") } }
+    var hand: Int { get { d.integer(forKey: "hand") } set { d.set(newValue, forKey: "hand") } }
     var numberRow: Bool { get { d.bool(forKey: "numberRow") } set { d.set(newValue, forKey: "numberRow") } }
     var autocorrect: Bool { get { d.bool(forKey: "autocorrect") } set { d.set(newValue, forKey: "autocorrect") } }
     var learning: Bool { get { d.bool(forKey: "learning") } set { d.set(newValue, forKey: "learning") } }

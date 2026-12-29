@@ -50,6 +50,8 @@ struct SetupView: View {
                     .frame(height: 150)
                     .padding(8)
                     .overlay(RoundedRectangle(cornerRadius: 12).stroke(Color.secondary.opacity(0.4)))
+                Text("برای تایپ یک‌دستی، لرزش یا حالت خصوصی، روی چرخ‌دندهٔ کیبورد بزنید. علامت قفل یعنی یادگیری و نمایش واژه‌ها و ایموجی‌های شخصی متوقف است. برای قفل حروف بزرگ انگلیسی دو بار Shift را بزنید.")
+                    .font(.custom("Vazirmatn-Regular", size: 15))
                 Text("این کیبورد به اینترنت وصل نمی‌شود و به Full Access نیاز ندارد. کلماتی که یاد می‌گیرد فقط روی همین گوشی می‌ماند.")
                     .font(.custom("Vazirmatn-Regular", size: 14))
                     .foregroundColor(.secondary)

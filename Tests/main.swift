@@ -45,6 +45,49 @@ print(String(format: "suggest ms: mean %.2f worst %.2f", total / Double(n), wors
 var changed = 0, tested = 0
 for i in stride(from: 0, to: lex.count, by: 97) { tested += 1; if s.suggest(typed: lex.word(i), previous: nil, autocorrect: true).autocorrection != nil { changed += 1; print(lex.word(i), terminator: " ") } }
 print("known words altered", changed, "of", tested); if changed * 50 > tested { fails += 1 }
+// Release regressions: no dictionary, private suggestions, editing, geometry.
+do {
+    let noLex = Lexicon.load(from: nil)
+    let d = Doc(), t = Typist(target: d, suggester: Suggester(lexicon: noLex, user: UserModel(url: nil)))
+    typeAll(t, "سلام دنیا ")
+    check("no dictionary", d.text, "سلام دنیا ")
+    check("truncated file", String(Lexicon(data: Data(repeating: 0, count: 64)) == nil), "true")
+    var cut = try! Data(contentsOf: URL(fileURLWithPath: CommandLine.arguments[1]))
+    cut.removeLast(12)
+    check("truncated index", String(Lexicon(data: cut) == nil), "true")
+}
+do {
+    let d = Doc(), u = UserModel(url: nil)
+    let t = Typist(target: d, suggester: Suggester(lexicon: Lexicon.empty, user: u))
+    u.learn("نمونه", after: "پیام", weight: 3)
+    t.learning = false
+    check("hide personal pairs", String(t.suggester.nextWords(after: "پیام").isEmpty), "true")
+    check("hide personal completions", String(t.suggester.suggest(typed: "نم", previous: nil, autocorrect: false).items.contains("نمونه")), "false")
+    typeAll(t, "پنهان "); t.pick("مخفی"); t.newline()
+    check("no private writes", String(u.words.count), "1")
+    t.learning = true
+    check("private toggle preserves old model", t.suggester.nextWords(after: "پیام").first ?? "", "نمونه")
+    u.reset()
+    check("forget pairs", String(u.followers(of: "پیام").isEmpty), "true")
+}
+do {
+    let (d, t) = fresh()
+    d.insert("میروم"); t.insideWord = true; t.space()
+    check("midword", d.text, "میروم ")
+    t.hasSelection = true; t.pick("تغییر")
+    check("ignore stale selection", d.text, "میروم ")
+    check("no suggestion on selection", String(t.suggestions().items.isEmpty), "true")
+    check("context", t.suggester.nextWords(after: "تغییر").first ?? "", "اقلیم")
+    check("prefix context", String(t.suggester.suggest(typed: "اق", previous: "تغییر", autocorrect: true).items.contains("اقلیم")), "true")
+}
+for width in [320.0, 390, 440, 956] {
+    for hand in [-1,0,1] {
+        let rect = KeyLayout.keyboardRect(width: CGFloat(width), height: 300, hand: hand)
+        if rect.minX < 0 || rect.maxX > CGFloat(width) || rect.width < min(344, CGFloat(width)) { fails += 1 }
+        if width == 440 && hand == 1 && rect.minX != 64 { fails += 1 }
+    }
+}
+
 // geometry
 for fa in [KeyLayout.Language.persian, .english] { for pg in [KeyLayout.Page.letters, .symbols, .moreSymbols] { for w in [320.0, 440, 956] {
     let ks = KeyLayout.make(language: fa, page: pg, shifted: false, numberRow: true, globe: true, enter: ("", "return"), width: w)

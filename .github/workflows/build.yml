@@ -2,12 +2,12 @@ name: Build
 on:
   workflow_dispatch:
   push:
-    branches: [main]
+    branches: [main, 'release/ios-1.1']
     paths: ['App/**', 'Keyboard/**', 'Fonts/**', 'Tests/**', 'Tools/Snapshots/**', '*.xcodeproj/**', '.github/workflows/build.yml']
 permissions:
   contents: read
 concurrency:
-  group: build
+  group: build-${{ github.ref }}
   cancel-in-progress: true
 jobs:
   build:
@@ -34,6 +34,7 @@ jobs:
             plutil -extract CFBundleIdentifier raw "$f/Info.plist"; plutil -extract CFBundleExecutable raw "$f/Info.plist"
             lipo -archs "$f/$(plutil -extract CFBundleExecutable raw "$f/Info.plist")"
           done
+          plutil -lint Payload/PersianKeyboard.app/PlugIns/FarsiKeys.appex/PrivacyInfo.xcprivacy
           test -f Payload/PersianKeyboard.app/PlugIns/FarsiKeys.appex/lexicon.bin && ls -la PersianKeyboard.ipa
       - uses: actions/upload-artifact@v4
         with:

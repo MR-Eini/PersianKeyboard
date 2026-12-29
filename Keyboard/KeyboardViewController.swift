@@ -21,6 +21,13 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate 
     private var panel: UIView?
     private var heightConstraint: NSLayoutConstraint?
     private let checker = UITextChecker()
+    private let feedback = UIImpactFeedbackGenerator(style: .light)
+    private let expand = UIButton(type: .system)
+    private var capsLocked = false
+    private var lastShift = Date.distantPast
+    private var layoutRect: CGRect {
+        KeyLayout.keyboardRect(width: view.bounds.width, height: view.bounds.height, hand: settings.hand)
+    }
 
     private var page = KeyLayout.Page.letters
     private var shifted = false
@@ -38,10 +45,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate 
 
     override func viewDidLoad() {
         super.viewDidLoad()
-        guard let url = Bundle.main.url(forResource: "lexicon", withExtension: "bin"),
-              let data = try? Data(contentsOf: url, options: .alwaysMapped), let lexicon = Lexicon(data: data) else {
-            fatalError("lexicon.bin is missing from the keyboard target")
-        }
+        let lexicon = Lexicon.load(from: Bundle.main.url(forResource: "lexicon", withExtension: "bin"))
         let folder = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first
         user = UserModel(url: folder?.appendingPathComponent("learned.json"))
         target.controller = self
@@ -49,6 +53,12 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate 
         keysView.delegate = self
         view.addSubview(bar)
         view.addSubview(keysView)
+        expand.accessibilityLabel = "بازگشت به عرض کامل"
+        expand.addAction(UIAction { [weak self] _ in
+            self?.settings.hand = 0
+            self?.reload()
+        }, for: .touchUpInside)
+        view.addSubview(expand)
         bar.onPick = { [weak self] in self?.pick($0) }
         bar.onEmoji = { [weak self] in self?.toggleEmoji() }
         bar.onSettings = { [weak self] in self?.toggleSettings() }
@@ -56,6 +66,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate 
 
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
+        typist.cursorMoved()
         page = opensOnNumbers ? .symbols : .letters
         closePanel()
         autoShift()
@@ -64,6 +75,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate 
     override func viewWillDisappear(_ animated: Bool) {
         super.viewWillDisappear(animated)
         keysView.cancelAll()
+        typist.cursorMoved()
         user.save()
     }
     override func viewDidLayoutSubviews() {
@@ -78,6 +90,17 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate 
         super.textDidChange(textInput)
         guard typist != nil else { return }
         if autoShift() { reload() } else { refresh() }
+    }
+
+    override func selectionDidChange(_ textInput: UITextInput?) {
+        super.selectionDidChange(textInput)
+        if typist != nil { refresh() }
+    }
+
+    private func syncSelection() {
+        typist.hasSelection = !(textDocumentProxy.selectedText ?? "").isEmpty
+        let next = textDocumentProxy.documentContextAfterInput?.unicodeScalars.first
+        typist.insideWord = next.map { Lexicon.isWordScalar($0) || Character(String($0)).isLetter } ?? false
     }
 
     // MARK: Layout
@@ -121,10 +144,12 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate 
         view.backgroundColor = theme.background
         typist.persianRules = !english && !plainField
         typist.autocorrect = settings.autocorrect && textDocumentProxy.autocorrectionType != .no
-        typist.learning = settings.learning
+        typist.learning = settings.learning && !settings.privateMode && !plainField
+        expand.tintColor = theme.faint
+        expand.setImage(UIImage(systemName: settings.hand < 0 ? "chevron.right" : "chevron.left"), for: .normal)
         keysView.showsPreview = settings.preview
         let keys = KeyLayout.make(language: english ? .english : .persian, page: page, shifted: shifted, numberRow: settings.numberRow,
-                                  globe: needsInputModeSwitchKey, enter: enterFace, width: Double(width), rowHeight: pageRowHeight)
+                                  globe: needsInputModeSwitchKey, enter: enterFace, width: Double(layoutRect.width), rowHeight: pageRowHeight, capsLocked: capsLocked)
         keysView.show(keys, theme: theme)
         let h = barHeight + CGFloat(KeyLayout.height(numberRow: settings.numberRow, page: .letters, rowHeight: rowHeight))
         if let c = heightConstraint { c.constant = h } else {
@@ -141,7 +166,11 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate 
         let b = view.bounds
         bar.frame = CGRect(x: 0, y: 0, width: b.width, height: barHeight)
         let h = CGFloat(KeyLayout.height(numberRow: settings.numberRow, page: page, rowHeight: pageRowHeight))
-        keysView.frame = CGRect(x: 0, y: max(b.height - h, barHeight), width: b.width, height: h)
+        let rect = layoutRect
+        keysView.frame = CGRect(x: rect.minX, y: max(b.height - h, barHeight), width: rect.width, height: h)
+        expand.isHidden = panel != nil || rect.width == b.width
+        expand.frame = CGRect(x: rect.minX > 0 ? 0 : rect.maxX, y: barHeight,
+                              width: b.width - rect.width, height: max(b.height - barHeight, 0))
         panel?.frame = CGRect(x: 0, y: barHeight, width: b.width, height: max(b.height - barHeight, 0))
     }
     private var enterFace: (label: String, symbol: String?) {
@@ -157,10 +186,17 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate 
     // MARK: Suggestions
 
     private func refresh() {
-        bar.show(english ? englishSuggestions() : typist.persianRules ? typist.suggestions() : Suggestions(), theme: theme)
+        syncSelection()
+        let show = typist.canComplete && panel == nil
+        let items = english ? (show ? englishSuggestions() : Suggestions()) :
+            (show && typist.persianRules ? typist.suggestions() : Suggestions())
+        bar.show(items, theme: theme)
+        bar.setPrivate(settings.privateMode, theme: theme)
     }
     private var latinWord: String {
-        String(target.contextBefore.reversed().prefix { $0.isLetter || $0 == "'" }.reversed())
+        String(target.contextBefore.reversed().prefix {
+            $0 == "'" || ($0.isLetter && $0.unicodeScalars.allSatisfy { $0.value < 0x0250 })
+        }.reversed())
     }
     private func englishSuggestions() -> Suggestions {
         let w = latinWord
@@ -175,6 +211,8 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate 
     }
     private func pick(_ word: String) {
         keyboardClick()
+        syncSelection()
+        guard typist.canComplete, panel == nil else { return }
         if english { typist.replaceLatinWord(latinWord, with: word) } else { typist.pick(word) }
         refresh()
     }
@@ -182,19 +220,30 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate 
     // MARK: Keys
 
     func keyboard(_ action: KeyAction) {
+        syncSelection()
+        if action != .shift { lastShift = .distantPast }
         switch action {
         case .text(let s):
             typist.type(s)
-            if shifted { shifted = false; reload(); return }
+            if shifted && !capsLocked { shifted = false; reload(); return }
         case .space:
             typist.space()
             if page != .letters && !opensOnNumbers { page = .letters; reload(); return }
         case .halfSpace: typist.halfSpace()
         case .enter: typist.newline(); user.save()
         case .backspace: typist.backspace()
-        case .shift: shifted.toggle(); reload(); return
+        case .shift:
+            let now = Date()
+            if capsLocked {
+                shifted = false; capsLocked = false; lastShift = .distantPast
+            } else if now.timeIntervalSince(lastShift) < 0.35 {
+                shifted = true; capsLocked = true; lastShift = .distantPast
+            } else {
+                shifted.toggle(); lastShift = now
+            }
+            reload(); return
         case .page(let p): page = p; reload(); return
-        case .language: settings.english.toggle(); page = .letters; shifted = false; autoShift(); reload(); return
+        case .language: typist.cursorMoved(); capsLocked = false; settings.english.toggle(); page = .letters; shifted = false; autoShift(); reload(); return
         case .nextKeyboard: advanceToNextInputMode(); return
         }
         if autoShift() { reload() } else { refresh() }
@@ -203,9 +252,13 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate 
         // Offsets count characters in reading order; Persian reads right to left.
         textDocumentProxy.adjustTextPosition(byCharacterOffset: english ? steps : -steps)
         typist.cursorMoved()
+        refresh()
     }
-    func keyboardDeleteWord() { typist.deleteWord(); refresh() }
-    func keyboardClick() { if settings.sound { UIDevice.current.playInputClick() } }
+    func keyboardDeleteWord() { syncSelection(); typist.deleteWord(); refresh() }
+    func keyboardClick() {
+        if settings.sound { UIDevice.current.playInputClick() }
+        if settings.haptics { feedback.impactOccurred(intensity: 0.55) }
+    }
 
     /// Capital letter at the start of an English sentence. Returns true when the state changed.
     @discardableResult private func autoShift() -> Bool {
@@ -219,20 +272,22 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate 
 
     // MARK: Panels
 
-    private func closePanel() { panel?.removeFromSuperview(); panel = nil; keysView.isHidden = false }
+    private func closePanel() { panel?.removeFromSuperview(); panel = nil; keysView.isHidden = false; place(); refresh() }
     private func open(_ p: UIView) {
         closePanel(); keysView.cancelAll()
         panel = p; keysView.isHidden = true
-        view.addSubview(p); place()
+        view.addSubview(p); place(); refresh()
     }
     private func toggleEmoji() {
         if panel is EmojiPanel { closePanel(); return }
-        let p = EmojiPanel(recent: settings.recentEmoji, theme: theme)
+        let p = EmojiPanel(recent: settings.privateMode ? [] : settings.recentEmoji, theme: theme)
         p.onClose = { [weak self] in self?.closePanel() }
         p.onDelete = { [weak self] in self?.typist.backspace(); self?.refresh() }
         p.onPick = { [weak self] e in
             guard let self = self else { return }
+            self.syncSelection()
             self.typist.type(e)
+            guard !self.settings.privateMode else { return }
             self.settings.recentEmoji = Array(([e] + self.settings.recentEmoji.filter { $0 != e }).prefix(24))
         }
         open(p)
@@ -241,8 +296,16 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate 
         if panel is SettingsPanel { closePanel(); return }
         let p = SettingsPanel(settings: settings, theme: theme)
         p.onClose = { [weak self] in self?.closePanel() }
-        p.onChange = { [weak self] in self?.reload() }
-        p.onForget = { [weak self] in self?.user.reset() }
+        p.onChange = { [weak self] in
+            self?.typist.cursorMoved()
+            self?.reload()
+        }
+        p.onForget = { [weak self] in
+            self?.user.reset()
+            self?.settings.recentEmoji = []
+            self?.typist.cursorMoved()
+            self?.refresh()
+        }
         open(p)
     }
 }

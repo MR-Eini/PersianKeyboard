@@ -107,6 +107,8 @@ final class SettingsPanel: UIView {
         }
         func choice(_ title: String, _ names: [String], _ now: Int, _ set: @escaping (Int) -> Void) {
             let c = UISegmentedControl(items: names); c.selectedSegmentIndex = now
+            c.semanticContentAttribute = .forceLeftToRight
+            c.accessibilityLabel = title
             c.addAction(UIAction { [weak self, weak c] _ in set(c?.selectedSegmentIndex ?? now); self?.onChange?() }, for: .valueChanged)
             row(title, c)
         }
@@ -117,6 +119,9 @@ final class SettingsPanel: UIView {
             row(title, b)
         }
         button("تنظیمات کیبورد", "بازگشت") { [weak self] in self?.onClose?() }
+        toggle("حالت خصوصی", s.privateMode) { s.privateMode = $0 }
+        choice("تایپ یک‌دستی", ["چپ", "کامل", "راست"], s.hand + 1) { s.hand = $0 - 1 }
+        toggle("لرزش کلید", s.haptics) { s.haptics = $0 }
         toggle("ردیف اعداد", s.numberRow) { s.numberRow = $0 }
         toggle("تصحیح خودکار", s.autocorrect) { s.autocorrect = $0 }
         toggle("یادگیری کلمات من", s.learning) { s.learning = $0 }
@@ -124,7 +129,7 @@ final class SettingsPanel: UIView {
         toggle("صدای کلید", s.sound) { s.sound = $0 }
         choice("رنگ", ["خودکار", "روشن", "تیره"], s.appearance) { s.appearance = $0 }
         choice("ارتفاع", ["کوتاه", "معمولی", "بلند"], s.size) { s.size = $0 }
-        button("کلمات یادگرفته‌شده", "پاک کردن") { [weak self] in self?.onForget?() }
+        button("واژه‌ها و ایموجی‌های اخیر", "پاک کردن") { [weak self] in self?.onForget?() }
     }
     required init?(coder: NSCoder) { fatalError("not used") }
 

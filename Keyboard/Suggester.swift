@@ -8,12 +8,26 @@ struct Suggestions: Equatable {
 
 final class Suggester {
     let lexicon: Lexicon
-    let user: UserModel
+    private let personal: UserModel
+    private let anonymous = UserModel(url: nil)
+    var usePersonalData = true
+    var user: UserModel { usePersonalData ? personal : anonymous }
+
+    // Curated collocations supplement sparse corpus counts. Only the suggestion
+    // strip sees these hints. They can never authorize an automatic edit.
+    private static let phrases: [String: [String]] = [
+        "تغییر": ["اقلیم", "کرده"], "تغییرات": ["اقلیمی"], "منابع": ["آب", "طبیعی"],
+        "مدیریت": ["منابع", "آب"], "مدل": ["هیدرولوژیکی", "سازی"],
+        "حوضه": ["آبریز"], "آب": ["و", "زیرزمینی"], "محیط": ["زیست"],
+        "دانشگاه": ["تهران", "ورشو"], "با": ["تشکر", "احترام"],
+        "سلام": ["خوبی", "وقت"], "وقت": ["بخیر"], "صبح": ["بخیر"],
+        "خسته": ["نباشید"], "ممنون": ["از"], "خیلی": ["ممنون", "خوب"]
+    ]
     private let neighbours: [[UInt8]]        // keys next to each letter on the keyboard
     private let soundalikes: [[UInt8]]       // س ص ث and similar
 
     init(lexicon: Lexicon, user: UserModel) {
-        self.lexicon = lexicon; self.user = user
+        self.lexicon = lexicon; self.personal = user
         let n = Lexicon.alphabet.count + 1
         var near = [[UInt8]](repeating: [], count: n), same = near
         var pos = [(UInt8, Double, Double)]()
@@ -44,6 +58,11 @@ final class Suggester {
                 for f in lexicon.followers(of: i) { score[lexicon.word(f.index), default: 0] += f.score }
             }
         }
+        if let p = previous, let hints = Self.phrases[p] {
+            for (i, w) in hints.enumerated() {
+                score[w] = max(score[w] ?? 0, 260 - i * 36)
+            }
+        }
         var out = ranked(score).prefix(limit).map { $0 }
         for i in lexicon.sentenceStarts where out.count < limit {
             let w = lexicon.word(i)
@@ -61,6 +80,7 @@ final class Suggester {
         }
         func bonus(_ w: String) -> Int { (context[w] ?? 0) + min(user.count(w), 12) * 5 }
 
+        guard k.count <= 40 else { return Suggestions(items: [typed]) }
         var score = [String: Int]()
         func offer(_ w: String, _ s: Int) { if s > (score[w] ?? Int.min) { score[w] = s } }
 
@@ -115,6 +135,11 @@ final class Suggester {
                       !isInflected(k, of: c.word),
                       corrections.count < 2 || c.score - corrections[1].score >= 12 {
                 result.autocorrection = c.word
+            }
+        }
+        if let p = previous, let hints = Self.phrases[p] {
+            for (i, w) in hints.enumerated() {
+                if let wk = Lexicon.key(w), wk.count > k.count, wk.starts(with: k) { offer(w, 320 - i * 25) }
             }
         }
         var items = ranked(score).filter { $0 != typed }

@@ -39,6 +39,11 @@ struct KeyLayout {
     static let persianDigits = ["۱", "۲", "۳", "۴", "۵", "۶", "۷", "۸", "۹", "۰"]
     static let latinDigits = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0"]
 
+    static func keyboardRect(width: CGFloat, height: CGFloat, hand: Int) -> CGRect {
+        let inset = width >= 390 && width <= 600 && hand != 0 ? min(64, width - 344) : 0
+        return CGRect(x: hand > 0 ? inset : 0, y: 0, width: width - inset, height: height)
+    }
+
     static let rowHeight = 54.0, numberRowHeight = 46.0, sideMargin = 3.0, bottomMargin = 4.0
 
     static func height(numberRow: Bool, page: Page, rowHeight: Double) -> Double {
@@ -47,7 +52,7 @@ struct KeyLayout {
 
     /// Rows are always laid out left to right, whatever the interface direction.
     static func make(language: Language, page: Page, shifted: Bool, numberRow: Bool, globe: Bool,
-                     enter: (label: String, symbol: String?), width: Double, rowHeight: Double = KeyLayout.rowHeight) -> [Key] {
+                     enter: (label: String, symbol: String?), width: Double, rowHeight: Double = KeyLayout.rowHeight, capsLocked: Bool = false) -> [Key] {
         let fa = language == .persian
         func t(_ s: String) -> Key {
             let up = shifted && !fa
@@ -69,7 +74,7 @@ struct KeyLayout {
             rows.append((r[0].map(t), rowHeight))
             rows.append((fa ? r[1].map(t) : [spacer(0.5)] + r[1].map(t) + [spacer(0.5)], rowHeight))
             var third = r[2].map(t)
-            if !fa { third.insert(Key(action: .shift, label: "", symbol: shifted ? "shift.fill" : "shift", weight: 1.5, special: true), at: 0) }
+            if !fa { third.insert(Key(action: .shift, label: "", symbol: capsLocked ? "capslock.fill" : shifted ? "shift.fill" : "shift", weight: 1.5, special: true), at: 0) }
             rows.append((third + [back], rowHeight))
         case .symbols, .moreSymbols:
             let more = page == .moreSymbols

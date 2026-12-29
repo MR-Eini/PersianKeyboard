@@ -13,7 +13,12 @@ final class Typist {
     let target: TextTarget
     let suggester: Suggester
     var autocorrect = true
-    var learning = true
+    var learning = true {
+        didSet { suggester.usePersonalData = learning }
+    }
+    var hasSelection = false
+    var insideWord = false
+    var canComplete: Bool { !hasSelection && !insideWord }
     /// False for English mode, URLs, e-mail and number fields.
     var persianRules = true
 
@@ -42,6 +47,7 @@ final class Typist {
     }
 
     func suggestions() -> Suggestions {
+        guard canComplete else { return Suggestions() }
         let (p, c) = Typist.split(target.contextBefore)
         if c.isEmpty { return Suggestions(items: suggester.nextWords(after: p)) }
         return suggester.suggest(typed: c, previous: p, autocorrect: autocorrect)
@@ -50,6 +56,7 @@ final class Typist {
     // MARK: Actions
 
     func type(_ s: String) {
+        if !canComplete { cursorMoved(); target.insert(s); return }
         let closing = persianRules && s.count == 1 && ".،؛؟!:)»…".contains(s)
         if closing {
             if autoSpaced, target.contextBefore.hasSuffix(" ") {
@@ -65,8 +72,9 @@ final class Typist {
     }
 
     func space() {
+        if !canComplete { cursorMoved(); target.insert(" "); return }
         let before = target.contextBefore
-        if before.hasSuffix(" "), let c = before.dropLast().last, c.isLetter || c.isNumber, undo == nil, !autoSpaced {
+        if persianRules && before.hasSuffix(" "), let c = before.dropLast().last, c.isLetter || c.isNumber, undo == nil, !autoSpaced {
             target.deleteBackward(); target.insert(". "); return      // double space
         }
         if autoSpaced, before.hasSuffix(" ") { autoSpaced = false; return }
@@ -75,6 +83,7 @@ final class Typist {
     }
 
     func halfSpace() {
+        if hasSelection { cursorMoved(); target.insert(Typist.halfSpace); return }
         if autoSpaced, target.contextBefore.hasSuffix(" ") { target.deleteBackward() }
         autoSpaced = false; undo = nil
         guard let last = target.contextBefore.unicodeScalars.last, Lexicon.codes[last] != nil else { return }
@@ -84,6 +93,7 @@ final class Typist {
     func newline() { undo = nil; learnCurrent(); target.insert("\n"); autoSpaced = false }
 
     func backspace() {
+        if !canComplete { cursorMoved(); target.deleteBackward(); return }
         autoSpaced = false
         if let u = undo {
             undo = nil
@@ -99,6 +109,7 @@ final class Typist {
 
     /// Deletes back to the start of the previous word.
     func deleteWord() {
+        if hasSelection { cursorMoved(); target.deleteBackward(); return }
         undo = nil; autoSpaced = false
         var n = 0, seen = false
         for c in target.contextBefore.reversed() {
@@ -111,6 +122,7 @@ final class Typist {
     }
 
     func pick(_ word: String) {
+        guard canComplete else { return }
         let (p, c) = Typist.split(target.contextBefore)
         undo = nil
         replaceSuffix(c, with: word)
@@ -120,6 +132,7 @@ final class Typist {
     }
     /// English completions.
     func replaceLatinWord(_ typed: String, with word: String) {
+        guard canComplete else { return }
         undo = nil
         replaceSuffix(typed, with: word); target.insert(" "); autoSpaced = true
     }
@@ -129,7 +142,7 @@ final class Typist {
     // MARK: Internals
 
     private func learnCurrent() {
-        guard learning, persianRules else { return }
+        guard learning, persianRules, canComplete else { return }
         let (p, c) = Typist.split(target.contextBefore)
         if !c.isEmpty { suggester.user.learn(c, after: p) }
     }
@@ -156,7 +169,7 @@ final class Typist {
         var same = 0
         while same < min(o.count, n.count), o[same] == n[same] { same += 1 }
         let start = Array(target.contextBefore.unicodeScalars)
-        guard start.count >= o.count else { return }
+        guard start.count >= o.count, start.suffix(o.count).elementsEqual(o) else { return }
         let goal = start.count - (o.count - same)
         var length = start.count, guardCount = o.count
         while length > goal, guardCount > 0 {

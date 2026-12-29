@@ -46,6 +46,12 @@ final class SuggestionBar: UIView {
         }
     }
 
+    func setPrivate(_ active: Bool, theme: Theme) {
+        gear.setImage(UIImage(systemName: active ? "lock.fill" : "gearshape"), for: .normal)
+        gear.tintColor = active ? theme.accent : theme.faint
+        gear.accessibilityLabel = active ? "حالت خصوصی فعال است، تنظیمات" : "تنظیمات"
+    }
+
     override func layoutSubviews() {
         super.layoutSubviews()
         let h = bounds.height, side: CGFloat = 46

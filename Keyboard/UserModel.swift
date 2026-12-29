@@ -23,10 +23,17 @@ final class UserModel {
     func followers(of w: String) -> [String: Int] { store.pairs[w] ?? [:] }
 
     func learn(_ word: String, after previous: String?, weight: Int = 1) {
-        guard let k = Lexicon.key(word), word.count <= 28 else { return }
+        guard word.unicodeScalars.count <= 56, let k = Lexicon.key(word), word.count <= 28 else { return }
         store.words[word, default: 0] += weight
         keys[word] = k
-        if let p = previous, !p.isEmpty { store.pairs[p, default: [:]][word, default: 0] += 1 }
+        if let p = previous, p.unicodeScalars.count <= 56, Lexicon.key(p) != nil {
+            if store.pairs[p] != nil || store.pairs.count < 6000 {
+                store.pairs[p, default: [:]][word, default: 0] += 1
+                if let followers = store.pairs[p], followers.count > 16 {
+                    store.pairs[p] = Dictionary(uniqueKeysWithValues: followers.sorted { $0.value > $1.value }.prefix(12).map { ($0.key, $0.value) })
+                }
+            }
+        }
         dirty = true
         if store.words.count > 6000 { prune() }
     }
@@ -44,7 +51,9 @@ final class UserModel {
     func save() {
         guard dirty, let url = url, let d = try? JSONEncoder().encode(store) else { return }
         try? FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
-        try? d.write(to: url, options: .atomic)
-        dirty = false
+        do {
+            try d.write(to: url, options: .atomic)
+            dirty = false
+        } catch { dirty = true }
     }
 }

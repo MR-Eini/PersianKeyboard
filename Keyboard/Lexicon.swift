@@ -36,18 +36,47 @@ final class Lexicon {
     private let freq, keys, words: UnsafePointer<UInt8>
     private let startCount: Int
 
+    // A valid empty FBK1 index. The editor still works if resources are missing.
+    static let empty: Lexicon = {
+        let header: [UInt32] = [0x314B4246, 0, 0, 0, 52, 56, 60, 60, 60, 60, 60, 64, 64, 0, 0, 0]
+        return header.withUnsafeBytes { Lexicon(data: Data($0))! }
+    }()
+
+    static func load(from url: URL?) -> Lexicon {
+        guard let url = url, let bytes = try? Data(contentsOf: url, options: .mappedIfSafe),
+              let dictionary = Lexicon(data: bytes) else { return empty }
+        return dictionary
+    }
+
     init?(data d: Data) {
         data = d as NSData
-        guard data.length > 64 else { return nil }
+        guard data.length >= 64 else { return nil }
         base = data.bytes
         let h = base.assumingMemoryBound(to: UInt32.self)
         guard h[0] == 0x314B_4246 else { return nil }
         count = Int(h[1]); contextCount = Int(h[2]); startCount = Int(h[3])
+        // Validate lengths before using the mapped file's offsets as pointers.
+        let offsets = (4...12).map { Int(h[$0]) } + [data.length]
+        guard offsets[0] == 52 else { return nil }
+        for i in 0..<9 {
+            guard offsets[i] % 4 == 0, offsets[i] <= offsets[i+1] else { return nil }
+        }
+        let sizes = (0..<9).map { offsets[$0+1] - offsets[$0] }
+        guard sizes[0] == 4 * (count + 1), sizes[1] == sizes[0], sizes[2] >= count,
+              sizes[5] == 4 * contextCount, sizes[6] == 4 * (contextCount + 1),
+              sizes[7] % 4 == 0, sizes[8] == 4 * startCount else { return nil }
         let b = base
         func u32(_ i: Int) -> UnsafePointer<UInt32> { (b + Int(h[4 + i])).assumingMemoryBound(to: UInt32.self) }
         func u8(_ i: Int) -> UnsafePointer<UInt8> { (b + Int(h[4 + i])).assumingMemoryBound(to: UInt8.self) }
         keyOff = u32(0); wordOff = u32(1); freq = u8(2); keys = u8(3); words = u8(4)
         ctx = u32(5); ctxOff = u32(6); bigrams = u32(7); starts = u32(8)
+        guard keyOff[0] == 0, wordOff[0] == 0, ctxOff[0] == 0,
+              Int(keyOff[count]) <= sizes[3], Int(wordOff[count]) <= sizes[4],
+              Int(ctxOff[contextCount]) == sizes[7] / 4 else { return nil }
+        for i in 0..<count where keyOff[i] >= keyOff[i+1] || wordOff[i] >= wordOff[i+1] { return nil }
+        for i in 0..<contextCount where ctxOff[i] > ctxOff[i+1] || Int(ctx[i]) >= count { return nil }
+        for i in 0..<(sizes[7] / 4) where Int(bigrams[i] & 0xFF_FFFF) >= count { return nil }
+        for i in 0..<startCount where Int(starts[i]) >= count { return nil }
     }
 
     func word(_ i: Int) -> String {
