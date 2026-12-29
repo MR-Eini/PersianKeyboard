@@ -1,4 +1,7 @@
 import Foundation
+#if canImport(CoreGraphics)
+import CoreGraphics
+#endif
 
 enum KeyAction: Equatable {
     case text(String), shift, backspace, enter, space, halfSpace

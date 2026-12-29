@@ -1,6 +1,9 @@
 // Command-line checks of the word engine and editing rules; no simulator needed.
 // swiftc -O -o /tmp/tests Tests/main.swift Keyboard/{KeyLayout,Lexicon,Suggester,Typist,UserModel}.swift && /tmp/tests Keyboard/lexicon.bin
 import Foundation
+#if canImport(CoreGraphics)
+import CoreGraphics
+#endif
 final class Doc: TextTarget {
     var s = String.UnicodeScalarView(); var mode = 0   // 0 scalar delete, 1 grapheme delete, 2 stale context
     var stale = ""
