@@ -29,6 +29,7 @@ final class EmojiPanel: UIView, UICollectionViewDataSource, UICollectionViewDele
         super.init(frame: .zero)
         semanticContentAttribute = .forceLeftToRight
         grid.backgroundColor = .clear
+        grid.contentInsetAdjustmentBehavior = .never
         grid.dataSource = self; grid.delegate = self
         grid.register(EmojiCell.self, forCellWithReuseIdentifier: "e")
         addSubview(grid)
@@ -92,6 +93,7 @@ final class SettingsPanel: UIView {
     init(settings s: Settings, theme: Theme) {
         super.init(frame: .zero)
         addSubview(scroll)
+        scroll.contentInsetAdjustmentBehavior = .never
         func row(_ title: String, _ control: UIView) {
             let l = UILabel(); l.text = title; l.font = Theme.font(16); l.textColor = theme.text; l.textAlignment = .right
             l.adjustsFontSizeToFitWidth = true
