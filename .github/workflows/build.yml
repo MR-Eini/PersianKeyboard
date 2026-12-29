@@ -27,6 +27,18 @@ jobs:
             -destination 'generic/platform=iOS' -derivedDataPath /tmp/device CODE_SIGNING_ALLOWED=NO build | grep -E 'error|warning:|BUILD' 
           app=/tmp/device/Build/Products/Release-iphoneos/PersianKeyboard.app
           ls "$app" "$app/PlugIns/FarsiKeys.appex"
+          mkdir -p /tmp/ipa/Payload && cp -R "$app" /tmp/ipa/Payload/
+          cd /tmp/ipa && zip -qry PersianKeyboard.ipa Payload
+          unzip -tq PersianKeyboard.ipa
+          for f in Payload/PersianKeyboard.app Payload/PersianKeyboard.app/PlugIns/FarsiKeys.appex; do
+            plutil -extract CFBundleIdentifier raw "$f/Info.plist"; plutil -extract CFBundleExecutable raw "$f/Info.plist"
+            lipo -archs "$f/$(plutil -extract CFBundleExecutable raw "$f/Info.plist")"
+          done
+          test -f Payload/PersianKeyboard.app/PlugIns/FarsiKeys.appex/lexicon.bin && ls -la PersianKeyboard.ipa
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PersianKeyboard-ipa
+          path: /tmp/ipa/PersianKeyboard.ipa
       - name: Render screenshots in the simulator
         run: |
           set -o pipefail

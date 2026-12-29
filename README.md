@@ -32,7 +32,11 @@ The images are rendered from the app's own views in the iPhone 17 Pro Max simula
 
 Swipe typing and voice typing are not included.
 
-## Install
+## Install without Xcode
+
+Each successful [build](https://github.com/MR-Eini/PersianKeyboard/actions/workflows/build.yml) has an unsigned `PersianKeyboard-ipa` download (GitHub sign-in required). Unzip it and install `PersianKeyboard.ipa` with a tool that signs it with your own Apple Account, such as [Sideloadly](https://sideloadly.io/) on Windows 7+ or macOS 10.12+. Keep the app extension (PlugIns); it is the keyboard itself. With a free Apple Account the app must be re-signed every 7 days.
+
+## Install with Xcode
 
 You need a Mac with Xcode and an Apple Account. The project targets iOS 16 or later.
 

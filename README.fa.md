@@ -2,7 +2,15 @@
 
 [English](README.md)
 
-## نصب
+## نصب بدون Xcode
+
+در صفحهٔ [Actions](https://github.com/MR-Eini/PersianKeyboard/actions/workflows/build.yml) آخرین اجرای موفق را باز کنید و `PersianKeyboard-ipa` را دانلود کنید (باید وارد گیت‌هاب شده باشید).
+
+فایل زیپ را باز کنید و `PersianKeyboard.ipa` را با برنامه‌ای مثل [Sideloadly](https://sideloadly.io/) روی ویندوز یا مک نصب کنید. افزونهٔ داخل برنامه (PlugIns) را حذف نکنید؛ خودِ کیبورد همان است.
+
+با حساب رایگان اپل، امضای برنامه هر ۷ روز باید تازه شود.
+
+## نصب با Xcode
 
 پیش‌نیاز: مک با تراشهٔ Apple و macOS 26.6 یا جدیدتر برای Xcode 27 (رایگان، از App Store).
 
